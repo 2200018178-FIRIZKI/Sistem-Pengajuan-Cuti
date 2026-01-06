@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard User</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+</head>
+
+<body class="bg-light">
+
+  <nav class="navbar navbar-dark bg-primary">
+    <div class="container-fluid">
+      <span class="navbar-brand">SIMAS – User</span>
+      <button class="btn btn-light btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <h4>Selamat datang, <span id="namaUser"></span></h4>
+
+    <!-- ================= FORM PENGAJUAN CUTI ================= -->
+    <div class="card mt-3">
+      <div class="card-header">
+        <strong>Pengajuan Cuti</strong>
+      </div>
+
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label">Jenis Cuti</label>
+          <select id="jenisCuti" class="form-select" required>
+            <option value="">-- Pilih Jenis Cuti --</option>
+            <option>Cuti sakit</option>
+            <option>Cuti karena alasan penting</option>
+            <option>Cuti melahirkan</option>
+            <option>Cuti tahunan</option>
+            <option>Cuti besar</option>
+            <option>Cuti di luar tanggungan negara</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Tanggal Mulai</label>
+            <input type="date" id="tglMulai" class="form-control" required>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Tanggal Selesai</label>
+            <input type="date" id="tglSelesai" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Alasan Cuti</label>
+          <textarea
+            id="alasan"
+            class="form-control"
+            rows="3"
+            required
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Upload Surat (PDF)</label>
+          <input
+            type="file"
+            id="fileUpload"
+            class="form-control"
+            accept="application/pdf"
+          >
+          <small class="text-muted">Opsional, format PDF</small>
+        </div>
+
+        <button class="btn btn-primary" onclick="submitCuti()">
+          Kirim Pengajuan
+        </button>
+      </div>
+    </div>
+
+    <!-- ================= STATUS CUTI ================= -->
+    <div class="card mt-4">
+      <div class="card-header">
+        <strong>Status Pengajuan Cuti</strong>
+      </div>
+
+      <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+          <thead class="table-light">
+            <tr class="text-center">
+              <th>ID</th>
+              <th>Jenis</th>
+              <th>Tanggal</th>
+              <th>Status</th>
+              <th>Catatan Admin</th>
+            </tr>
+          </thead>
+
+          <tbody id="cutiTable">
+            <tr>
+              <td colspan="5" class="text-center text-muted">
+                Memuat data...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
+
+
+<script>
+/* ================= LOAD USER ================= */
+function loadUser() {
+  google.script.run.withSuccessHandler(u => {
+    document.getElementById('namaUser').innerText = u.nama;
+  }).getCurrentUser();
+}
+
+/* ================= SUBMIT CUTI ================= */
+function submitCuti() {
+  const jenisCuti = document.getElementById('jenisCuti').value;
+  const tglMulai = document.getElementById('tglMulai').value;
+  const tglSelesai = document.getElementById('tglSelesai').value;
+  const alasan = document.getElementById('alasan').value;
+  const file = document.getElementById('fileUpload').files[0];
+
+  if (!jenisCuti || !tglMulai || !tglSelesai || !alasan) {
+    alert('Lengkapi semua data wajib.');
+    return;
+  }
+
+  // TANPA FILE
+  if (!file) {
+    kirimDataCuti('');
+    return;
+  }
+
+  // DENGAN FILE
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const base64 = e.target.result.split(',')[1];
+
+    google.script.run
+      .withSuccessHandler(url => {
+        kirimDataCuti(url);
+      })
+      .withFailureHandler(err => {
+        console.error('Upload gagal:', err);
+        alert('Gagal upload file. Periksa izin Drive.');
+      })
+      .uploadFileToDrive('Pengajuan Surat', file.name, base64);
+  };
+
+  reader.readAsDataURL(file);
+}
+
+/* ================= KIRIM DATA KE BACKEND ================= */
+function kirimDataCuti(fileUrl) {
+  const data = {
+    jenisCuti: document.getElementById('jenisCuti').value,
+    tglMulai: document.getElementById('tglMulai').value,
+    tglSelesai: document.getElementById('tglSelesai').value,
+    alasan: document.getElementById('alasan').value,
+    fileUrl: fileUrl
+  };
+
+  google.script.run.withSuccessHandler(res => {
+    if (res.success) {
+      alert('Pengajuan cuti berhasil dikirim');
+      loadMyCuti();
+    }
+  }).submitCuti(data);
+}
+
+function kirimDataCuti(fileUrl) {
+  const data = {
+    jenisCuti: document.getElementById('jenisCuti').value,
+    tglMulai: document.getElementById('tglMulai').value,
+    tglSelesai: document.getElementById('tglSelesai').value,
+    alasan: document.getElementById('alasan').value,
+    fileUrl: fileUrl
+  };
+
+  google.script.run
+    .withSuccessHandler(res => {
+      if (res && res.success) {
+        alert('Pengajuan cuti berhasil dikirim.');
+        loadMyCuti();
+      } else {
+        alert('Gagal mengirim pengajuan.');
+      }
+    })
+    .withFailureHandler(err => {
+      console.error('Submit gagal:', err);
+      alert('Terjadi kesalahan saat mengirim pengajuan.');
+    })
+    .submitCuti(data);
+}
+
+/* ================= LOAD STATUS CUTI ================= */
+function loadMyCuti() {
+  // parameter default
+  const searchTerm = '';
+  const startDate = '';
+  const endDate = '';
+  const page = 1;
+  const limit = 20;
+
+  google.script.run
+    .withSuccessHandler(res => {
+      const tbody = document.getElementById('cutiTable');
+      tbody.innerHTML = '';
+
+      // res = { data: [...], totalCount }
+      if (!res || !res.data || res.data.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-muted">
+              Belum ada pengajuan
+            </td>
+          </tr>`;
+        return;
+      }
+
+      // ambil user login
+      const currentUser = document.getElementById('namaUser').innerText;
+
+      // FILTER: hanya data user ini
+      const userData = res.data.filter(d => d.nama === currentUser);
+
+      if (userData.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-muted">
+              Belum ada pengajuan
+            </td>
+          </tr>`;
+        return;
+      }
+
+      userData.forEach(c => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${c.id}</td>
+            <td>${c.jenisSurat}</td>
+            <td>${c.tglMulai} s/d ${c.tglSelesai}</td>
+            <td>
+              <span class="badge ${
+                c.status === 'Disetujui' ? 'bg-success' :
+                c.status === 'Ditolak' ? 'bg-danger' : 'bg-secondary'
+              }">
+                ${c.status}
+              </span>
+            </td>
+            <td>
+              ${c.catatan || '-'}
+              ${c.fileUrl
+                ? `<br><a href="${c.fileUrl}" target="_blank">📄 Download</a>`
+                : ''}
+            </td>
+          </tr>`;
+      });
+    })
+    .withFailureHandler(err => {
+      console.error('Load cuti error:', err);
+      alert('Gagal memuat data pengajuan');
+    })
+    .getSuratMasuk(searchTerm, startDate, endDate, page, limit);
+}
+
+
+/* ================= LOGOUT ================= */
+function logout() {
+  google.script.run.withSuccessHandler(res => {
+    window.top.location.href = res.url;
+  }).doLogout();
+}
+
+loadUser();
+loadMyCuti();
+</script>
+
+</body>
+</html>

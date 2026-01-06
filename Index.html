@@ -1,0 +1,2021 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> SIMAS APP</title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <!-- Manifest PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#0d6efd">
+  <link rel="apple-touch-icon" href="https://via.placeholder.com/192">
+  <style>
+    :root {
+      --bg-light: #f8f9fa;
+      --bg-sidebar: #e9ecef;
+      --bg-content: #ffffff;
+      --primary-color: #0d6efd;
+      --card-orange: #fd7e14;
+      --card-green: #198754;
+      --card-blue: #0d6efd;
+      --text-dark: #212529;
+      --text-muted: #6c757d;
+    }
+    body {
+      background-color: var(--bg-light);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text-dark);
+    }
+    /* --- Sidebar Styling --- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      width: 250px;
+      padding: 1.5rem 1rem;
+      background-color: var(--bg-sidebar);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 5px rgba(0,0,0,0.05);
+    }
+    .sidebar .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .sidebar .brand i {
+      font-size: 1.5rem;
+      margin-right: 0.75rem;
+      color: var(--primary-color);
+    }
+    .sidebar .nav-link {
+      color: var(--text-dark);
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+    .sidebar .nav-link:hover {
+      background-color: rgba(13, 110, 253, 0.1);
+      color: var(--primary-color);
+    }
+    .sidebar .nav-link.active {
+      background-color: var(--primary-color);
+      color: #fff;
+    }
+    .sidebar .nav-link i {
+      margin-right: 0.75rem;
+    }
+    /* --- Main Content Area --- */
+    .main-content-wrapper {
+      margin-left: 250px;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    .main-content {
+      background-color: var(--bg-content);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 0 15px rgba(0,0,0,0.05);
+    }
+    /* --- Summary Cards --- */
+    .summary-card {
+      border-radius: 1rem;
+      padding: 1.5rem;
+      color: white;
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      border: none;
+    }
+    .summary-card.orange { background-color: var(--card-orange); }
+    .summary-card.green { background-color: var(--card-green); }
+    .summary-card.blue { background-color: var(--card-blue); }
+    .summary-card i {
+        font-size: 3rem;
+        margin-right: 1.5rem;
+        opacity: 0.8;
+    }
+    .summary-card .info h5 {
+        font-size: 1rem;
+        font-weight: 400;
+        margin: 0;
+    }
+    .summary-card .info p {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0;
+    }
+    .summary-card .info a {
+        font-size: 0.875rem;
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+    }
+    .summary-card .info a:hover {
+        color: #fff;
+    }
+   
+    /* --- Other Cards --- */
+    .card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 0 15px rgba(0,0,0,0.05);
+    }
+    .card-header {
+        background-color: #fff;
+        border-bottom: 1px solid #e9ecef;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+    /* --- Other Elements --- */
+    .page-title {
+        color: var(--text-dark);
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+    }
+    .table {
+        background-color: #fff;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+    .thead th {
+        background-color: #f8f9fa;
+        border: none;
+        font-weight: 600;
+    }
+    .form-control, .form-select {
+        border-radius: 0.5rem;
+        border: 1px solid #ced4da;
+    }
+    .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); }
+    .btn-success { background-color: var(--card-green); border-color: var(--card-green); }
+    .btn-info { background-color: var(--card-blue); border-color: var(--card-blue); }
+    /* Loading Overlay */
+    .loading-overlay {
+      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(255,255,255,0.7); z-index: 9999;
+      justify-content: center; align-items: center;
+    }
+    .spinner-border { width: 3rem; height: 3rem; }
+    .custom-alert { position: fixed; top: 20px; right: 20px; z-index: 1050; min-width: 300px; border-radius: 0.5rem; }
+    /* Responsive */
+    @media (max-width: 767.98px) {
+      .sidebar { left: -100%; width: 100%; transition: left 0.3s ease; }
+      .sidebar.show { left: 0; }
+      .main-content-wrapper { margin-left: 0; padding: 1rem; }
+      .main-content { padding: 1.5rem; }
+    }
+    .chart-container {
+      position: relative;
+      height: 350px; /* Atur tinggi maksimal grafik */
+      width: 100%;
+    }
+  </style>
+  </head>
+  <body>
+    <div class="loading-overlay" id="loading">
+    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+  </div>
+  <!-- Sidebar -->
+  <nav class="sidebar offcanvas-md offcanvas-start" tabindex="-1" id="sidebarOffcanvas">
+    <a href="#" class="brand">
+      <i class="bi bi-envelope-paper-fill"></i>
+      SIMAS APP
+    </a>
+    <ul class="nav nav-pills flex-column">
+      <li class="nav-item">
+        <a class="nav-link active" aria-current="page" href="#" data-page="dashboard">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#" data-page="surat-masuk">
+          <i class="bi bi-inbox-fill"></i> Surat Masuk
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#" data-page="surat-keluar">
+          <i class="bi bi-send-fill"></i> Surat Keluar
+        </a>
+      </li>
+  
+      <li class="nav-item">
+        <a class="nav-link" href="#" data-page="riwayat-pengiriman">
+          <i class="bi bi-clock-history"></i> Riwayat Pengiriman
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="#" data-page="pengguna">
+          <i class="bi bi-people-fill"></i> Pengguna
+        </a>
+      </li>
+      <li class="nav-item mt-auto">
+        <div class="user-info p-3 border-top">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-person-circle fs-4 me-2"></i>
+            <div>
+              <div class="fw-bold" id="user-name">Loading...</div>
+              <small class="text-muted" id="user-username">Loading...</small>
+            </div>
+          </div>
+          <button class="btn btn-sm btn-outline-danger mt-2 w-100" id="logout-btn">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </div>
+      </li>
+    </ul>
+  </nav>
+  <main class="main-content-wrapper">
+    <!-- Top Bar for Mobile -->
+    <div class="d-md-none bg-white p-3 shadow-sm d-flex justify-content-between align-items-center">
+        <a class="brand text-dark" href="#"><i class="bi bi-envelope-paper-fill me-2"></i> SIMAS APP</a>
+        <button class="btn btn-link text-dark p-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas">
+            <i class="bi bi-list fs-4"></i>
+        </button>
+    </div>
+    <div class="main-content">
+      <div id="page-content">
+        <!-- Content will be loaded here -->
+      </div>
+    </div>
+  </main>
+  <template id="dashboard-template">
+    <h2 class="page-title">Dashboard</h2>
+   
+    <div class="row">
+      <div class="col-lg-4 col-md-6">
+        <div class="summary-card orange">
+          <i class="bi bi-inbox-fill"></i>
+          <div class="info">
+            <h5>Surat Masuk</h5>
+            <p id="surat-masuk-count">0</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="summary-card green">
+          <i class="bi bi-send-fill"></i>
+          <div class="info">
+            <h5>Surat Keluar</h5>
+            <p id="surat-keluar-count">0</p>
+
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <div class="summary-card blue">
+          <i class="bi bi-file-earmark-text-fill"></i>
+          <div class="info">
+            <h5>Total Surat</h5>
+            <p id="total-count">0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="bi bi-bar-chart-fill me-2"></i>Grafik Surat</h5>
+            <div class="d-flex">
+              <select class="form-select me-2" id="year-filter" style="width: auto;">
+                <!-- Tahun akan diisi dengan JavaScript -->
+              </select>
+              <select class="form-select" id="month-filter" style="width: auto;">
+                <option value="">Semua Bulan</option>
+                <option value="0">Januari</option>
+                <option value="1">Februari</option>
+                <option value="2">Maret</option>
+                <option value="3">April</option>
+                <option value="4">Mei</option>
+                <option value="5">Juni</option>
+                <option value="6">Juli</option>
+                <option value="7">Agustus</option>
+                <option value="8">September</option>
+                <option value="9">Oktober</option>
+                <option value="10">November</option>
+                <option value="11">Desember</option>
+              </select>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-container">
+              <canvas id="surat-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+  <template id="surat-masuk-template">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="page-title mb-0">Surat Masuk</h2>
+        <div>
+            <button class="btn btn-primary me-2" type="button" data-bs-toggle="collapse" data-bs-target="#formCollapseMasuk" aria-expanded="false">
+                <i class="bi bi-plus-circle me-2"></i>Tambah
+            </button>
+            <button class="btn btn-success" id="export-btn"><i class="bi bi-download me-2"></i>Export</button>
+        </div>
+    </div>
+   
+    <!-- --- Form Tambah/Edit --- -->
+    <div class="collapse" id="formCollapseMasuk">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" id="form-title-masuk"><i class="bi bi-plus-circle me-2"></i>Tambah Surat Masuk</h5>
+            </div>
+            <div class="card-body">
+                <form id="surat-masuk-form">
+                    <input type="hidden" id="edit-id-masuk">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Nomor Surat</label><input type="text" class="form-control" id="nomor-surat-masuk" required></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Pengirim</label><input type="text" class="form-control" id="pengirim-masuk" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-3"><label class="form-label">Perihal</label><input type="text" class="form-control" id="perihal-masuk" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Tujuan</label><select class="form-select" id="tujuan-masuk" required></select></div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Upload File</label>
+                            <input type="file" class="form-control" id="file-upload-masuk">
+                            <div id="file-name-masuk" class="form-text text-muted"></div>
+                            <input type="hidden" id="file-url-masuk">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submit-btn-masuk"><i class="bi bi-save me-2"></i>Simpan</button>
+                    <button type="button" class="btn btn-secondary d-none" id="cancel-edit-masuk"><i class="bi bi-x-circle me-2"></i>Batal</button>
+                </form>
+            </div>
+        </div>
+    </div>
+   
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4"><input type="text" class="form-control" id="search-input-masuk" placeholder="Cari surat..."></div>
+                <div class="col-md-3"><input type="date" class="form-control" id="start-date-masuk"></div>
+                <div class="col-md-3"><input type="date" class="form-control" id="end-date-masuk"></div>
+                <div class="col-md-2 d-flex align-items-center">
+                    <button class="btn btn-primary me-2" id="search-btn-masuk"><i class="bi bi-search"></i></button>
+                    <button class="btn btn-outline-secondary" id="reset-btn-masuk" title="Reset"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Nomor Surat</th><th>Pengirim</th><th>Tgl Mulai</th><th>Tgl Selesai</th><th>Perihal</th><th>File</th><th>Aksi</th></tr></thead>
+                    <tbody id="surat-masuk-table-body"><tr><td colspan="7" class="text-center">Memuat data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div>
+        <select class="form-select form-select-sm" id="limit-select-masuk" style="width: auto;">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+      <div>
+        Menampilkan <span id="showing-start-masuk">0</span> - <span id="showing-end-masuk">0</span> dari <span id="total-count-masuk">0</span> data.
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0" id="pagination-masuk">
+          <!-- Pagination akan di-generate oleh JavaScript -->
+        </ul>
+      </nav>
+    </div>
+  </template>
+  <template id="surat-keluar-template">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="page-title mb-0">Surat Keluar</h2>
+        <div>
+            <button class="btn btn-primary me-2" type="button" data-bs-toggle="collapse" data-bs-target="#formCollapseKeluar" aria-expanded="false">
+                <i class="bi bi-plus-circle me-2"></i>Tambah
+            </button>
+            <button class="btn btn-success" id="export-btn-keluar"><i class="bi bi-download me-2"></i>Export</button>
+        </div>
+    </div>
+    <!-- --- Form Tambah/Edit --- -->
+    <div class="collapse" id="formCollapseKeluar">
+        <div class="card mb-3">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0" id="form-title-keluar"><i class="bi bi-plus-circle me-2"></i>Tambah Surat Keluar</h5>
+            </div>
+            <div class="card-body">
+                <form id="surat-keluar-form">
+                    <input type="hidden" id="edit-id-keluar">
+                    <div class="row">
+                        <div class="col-md-6 mb-3"><label class="form-label">Nomor Surat</label><input type="text" class="form-control" id="nomor-surat-keluar" required></div>
+                        <div class="col-md-6 mb-3"><label class="form-label">Tujuan</label><input type="text" class="form-control" id="tujuan-keluar" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-3"><label class="form-label">Perihal</label><input type="text" class="form-control" id="perihal-keluar" required></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Upload File</label>
+                            <input type="file" class="form-control" id="file-upload-keluar">
+                            <div id="file-name-keluar" class="form-text text-muted"></div>
+                            <input type="hidden" id="file-url-keluar">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="submit-btn-keluar"><i class="bi bi-save me-2"></i>Simpan</button>
+                    <button type="button" class="btn btn-secondary d-none" id="cancel-edit-keluar"><i class="bi bi-x-circle me-2"></i>Batal</button>
+                </form>
+            </div>
+        </div>
+    </div>
+   
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4"><input type="text" class="form-control" id="search-input-keluar" placeholder="Cari surat..."></div>
+                <div class="col-md-3"><input type="date" class="form-control" id="start-date-keluar"></div>
+                <div class="col-md-3"><input type="date" class="form-control" id="end-date-keluar"></div>
+                <div class="col-md-2 d-flex align-items-center">
+                    <button class="btn btn-primary me-2" id="search-btn-keluar"><i class="bi bi-search"></i></button>
+                    <button class="btn btn-outline-secondary" id="reset-btn-keluar" title="Reset"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead><tr><th>Tanggal</th><th>Nomor Surat</th><th>Perihal</th><th>Tujuan</th><th>File</th><th>Aksi</th></tr></thead>
+                    <tbody id="surat-keluar-table-body"><tr><td colspan="6" class="text-center">Memuat data...</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div>
+        <select class="form-select form-select-sm" id="limit-select-keluar" style="width: auto;">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+      <div>
+        Menampilkan <span id="showing-start-keluar">0</span> - <span id="showing-end-keluar">0</span> dari <span id="total-count-keluar">0</span> data.
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0" id="pagination-keluar">
+          <!-- Pagination akan di-generate oleh JavaScript -->
+        </ul>
+      </nav>
+    </div>
+  </template>
+  <template id="riwayat-pengiriman-template">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="page-title mb-0">Riwayat Pengiriman</h2>
+        <div>
+            <button class="btn btn-success" id="export-btn-riwayat"><i class="bi bi-download me-2"></i>Export</button>
+        </div>
+    </div>
+ 
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4"><input type="text" class="form-control" id="search-input-riwayat" placeholder="Cari riwayat..."></div>
+                <div class="col-md-3"><input type="date" class="form-control" id="start-date-riwayat"></div>
+                <div class="col-md-3"><input type="date" class="form-control" id="end-date-riwayat"></div>
+                <div class="col-md-2 d-flex align-items-center">
+                    <button class="btn btn-primary me-2" id="search-btn-riwayat"><i class="bi bi-search"></i></button>
+                    <button class="btn btn-outline-secondary" id="reset-btn-riwayat" title="Reset"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tanggal Pengiriman</th>
+                            <th>Pengirim</th>
+                            <th>Penerima</th>
+                            <th>Perihal</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="riwayat-table-body">
+                        <tr><td colspan="6" class="text-center">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center">
+      <div>
+        <select class="form-select form-select-sm" id="limit-select-riwayat" style="width: auto;">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+      <div>
+        Menampilkan <span id="showing-start-riwayat">0</span> - <span id="showing-end-riwayat">0</span> dari <span id="total-count-riwayat">0</span> data.
+      </div>
+      <nav>
+        <ul class="pagination pagination-sm mb-0" id="pagination-riwayat">
+          <!-- Pagination akan di-generate oleh JavaScript -->
+        </ul>
+      </nav>
+    </div>
+  </template>
+
+  <template id="pengguna-template">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="page-title mb-0">Manajemen Pengguna</h2>
+    </div>
+ 
+  <div class="card mb-3">
+      <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-person-plus me-2"></i>Tambah Pengguna Baru</h5>
+      </div>
+      <div class="card-body">
+          <form id="add-user-form">
+              <div class="row g-3">
+                  <div class="col-md-6">
+                      <input type="text" class="form-control" id="new-user-username" placeholder="Username" required>
+                  </div>
+                  <div class="col-md-6">
+                      <input type="password" class="form-control" id="new-user-password" placeholder="Password" required>
+                  </div>
+              </div>
+              <div class="row g-3 mt-1">
+                  <div class="col-md-6">
+                      <input type="email" class="form-control" id="new-user-email" placeholder="Email (opsional)">
+                  </div>
+                  <div class="col-md-6">
+                      <input type="text" class="form-control" id="new-user-nama" placeholder="Nama Lengkap (opsional)">
+                  </div>
+              </div>
+              <div class="row mt-3">
+                  <div class="col-12">
+                      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-circle me-2"></i>Tambah</button>
+                  </div>
+              </div>
+          </form>
+      </div>
+  </div>
+ 
+  <div class="card">
+      <div class="card-header">
+          <h5 class="mb-0"><i class="bi bi-list-ul me-2"></i>Daftar Pengguna</h5>
+      </div>
+      <div class="card-body p-0">
+          <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                  <thead>
+                      <tr>
+                          <th>Username</th>
+                          <th>Email</th>
+                          <th>Nama Lengkap</th>
+                          <th>Aksi</th>
+                      </tr>
+                  </thead>
+                  <tbody id="pengguna-table-body">
+                      <tr><td colspan="4" class="text-center">Memuat data...</td></tr>
+                  </tbody>
+              </table>
+          </div>
+      </div>
+  </div>
+</template>
+  <!-- Modals -->
+  <div class="modal fade" id="viewKeluarModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Detail Surat Keluar</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <div class="mb-3"><label class="form-label">Tanggal</label><p id="view-tanggal-keluar" class="form-control-plaintext"></p></div>
+        <div class="mb-3"><label class="form-label">Nomor Surat</label><p id="view-nomor-surat-keluar" class="form-control-plaintext"></p></div>
+        <div class="mb-3"><label class="form-label">Perihal</label><p id="view-perihal-keluar" class="form-control-plaintext"></p></div>
+        <div class="mb-3"><label class="form-label">Tujuan</label><p id="view-tujuan-keluar" class="form-control-plaintext"></p></div>
+        <div class="mb-3"><label class="form-label">File</label><p id="view-file-keluar" class="form-control-plaintext"></p></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
+  </div></div></div>
+  <div class="modal fade" id="forwardModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title">Teruskan Surat</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+        <input type="hidden" id="forward-id">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Perihal</label>
+                <p id="forward-perihal" class="form-control-plaintext fw-bold"></p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Dari Tujuan</label>
+                <p id="forward-from-tujuan" class="form-control-plaintext"></p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Teruskan ke:</label>
+                <select class="form-select" id="forward-tujuan"></select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label">Pesan Tambahan</label>
+                <textarea class="form-control" id="forward-pesan" rows="3"></textarea>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 mb-3">
+                <label class="form-label">File Surat</label>
+                <p id="forward-file-info" class="form-control-plaintext"></p>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+  <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+  <button type="button" class="btn btn-primary" id="confirm-forward-btn"><i class="bi bi-send me-2"></i>Approve</button>
+</div>
+  </div></div></div>
+  <!-- Tambahkan Modal Konfirmasi Hapus ini di index.html -->
+  <div class="modal fade" id="deleteConfirmationModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Konfirmasi Hapus</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <i class="bi bi-exclamation-circle text-danger" style="font-size: 4rem;"></i>
+          <p class="mt-3 mb-0">Apakah Anda yakin ingin menghapus data ini?</p>
+          <small class="text-muted">Tindakan ini tidak dapat dibatalkan.</small>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-circle me-1"></i>Batal
+          </button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">
+            <i class="bi bi-trash me-1"></i>Hapus
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  console.log("DOM Content Loaded. Initializing app...");
+  
+  // --- CACHE MANAGEMENT ---
+  // Inisialisasi objek cache global
+  window.appCache = {};
+
+  /**
+   * Mengambil data dari cache.
+   * @param {string} key - Kunci unik untuk data.
+   * @returns {any|null} Data dari cache atau null jika tidak ada.
+   */
+  function getFromCache(key) {
+    if (window.appCache[key]) {
+      console.log(`Cache HIT for key: ${key}`);
+      return window.appCache[key];
+    }
+    console.log(`Cache MISS for key: ${key}`);
+    return null;
+  }
+
+  /**
+   * Menyimpan data ke dalam cache.
+   * @param {string} key - Kunci unik untuk data.
+   * @param {any} data - Data yang akan disimpan.
+   */
+  function setCache(key, data) {
+    window.appCache[key] = data;
+    console.log(`Data cached with key: ${key}`);
+  }
+
+  /**
+   * Menghapus data dari cache berdasarkan pola kunci.
+   * @param {string} pattern - Pola kunci yang akan dihapus (misal: 'suratMasuk').
+   */
+  function clearCache(pattern) {
+  Object.keys(window.appCache).forEach(key => {
+    if (key.startsWith(pattern)) {
+      delete window.appCache[key];
+    }
+  });
+  console.log(`Cache cleared for pattern: ${pattern}`);
+}
+
+  // --- FUNGSI PEMBANTU (WRAPPER) ---
+  // Fungsi ini memastikan elemen ada sebelum digunakan
+  function safeGetElementById(id) {
+    const element = document.getElementById(id);
+    if (!element) {
+      console.error(`Elemen dengan ID '${id}' tidak ditemukan!`);
+    }
+    return element;
+  }
+
+  function safeAddEventListener(id, event, handler) {
+    const element = safeGetElementById(id);
+    if (element) {
+      // Hapus listener lama jika ada untuk mencegah duplikasi
+      element.removeEventListener(event, handler);
+      element.addEventListener(event, handler);
+    } else {
+      console.error(`Gagal menambahkan event listener ke ID '${id}'. Elemen tidak ditemukan.`);
+    }
+  }
+
+  // --- FUNGSI UTAMA ---
+  function setActiveNav(page) {
+    document.querySelectorAll('.nav-link[data-page]').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll(`.nav-link[data-page="${page}"]`).forEach(l => l.classList.add('active'));
+  }
+
+  function showLoading() {
+    const loadingEl = safeGetElementById('loading');
+    if (loadingEl) loadingEl.style.display = 'flex';
+  }
+
+  function hideLoading() {
+    const loadingEl = safeGetElementById('loading');
+    if (loadingEl) loadingEl.style.display = 'none';
+  }
+  
+  function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show custom-alert`;
+    alertDiv.innerHTML = `${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+    document.body.appendChild(alertDiv);
+    setTimeout(() => { alertDiv.remove(); }, 5000);
+  }
+
+  // --- FUNGSI UNTUK MENGELOLA STATUS LOGIN ---
+  function checkAndRedirectIfNotLoggedIn() {
+    console.log("Memeriksa status login...");
+    google.script.run
+      .withSuccessHandler(function(user) {
+        console.log("Status login dicek:", user);
+        if (!user) {
+          console.log("User tidak login, mengarahkan ke halaman login.");
+          const loginUrl = window.location.href.split('?')[0] + '?page=login';
+          window.top.location.href = loginUrl;
+        } else {
+          console.log("User sudah login, melanjutkan inisialisasi aplikasi.");
+          initializeApp(user);
+        }
+      })
+      .withFailureHandler(function(error) {
+        console.error("Gagal mengecek status login:", error);
+        const loginUrl = window.location.href.split('?')[0] + '?page=login';
+        window.top.location.href = loginUrl;
+      })
+      .checkUserSession();
+  }
+
+  function checkGoogleScriptAPI() {
+  if (typeof google === 'undefined' || typeof google.script === 'undefined') {
+    showAlert('danger', 'API Google Apps Script tidak tersedia. Pastikan Anda mengakses halaman melalui URL Google Apps Script.');
+    return false;
+  }
+  return true;
+}
+
+  function initializeApp(user) {
+    console.log("Menginisialisasi aplikasi untuk user:", user.username);
+    const nameEl = safeGetElementById('user-name');
+    const usernameEl = safeGetElementById('user-username');
+    if (nameEl) nameEl.textContent = user.nama || user.username;
+    if (usernameEl) usernameEl.textContent = '@' + user.username;
+
+    loadPage('dashboard');
+    setupEventListeners();
+  }
+
+  function setupEventListeners() {
+    console.log("Mengatur event listener global...");
+    
+    document.querySelectorAll('.nav-link[data-page]').forEach(link => {
+      link.removeEventListener('click', handleNavigationClick);
+      link.addEventListener('click', handleNavigationClick);
+    });
+
+    const logoutBtn = safeGetElementById('logout-btn');
+    if (logoutBtn) {
+      logoutBtn.removeEventListener('click', handleLogoutClick);
+      logoutBtn.addEventListener('click', handleLogoutClick);
+    }
+
+    const confirmBtn = safeGetElementById('confirmDeleteBtn');
+    if (confirmBtn) {
+      confirmBtn.removeEventListener('click', handleConfirmDeleteClick);
+      confirmBtn.addEventListener('click', handleConfirmDeleteClick);
+    }
+
+    const forwardBtn = safeGetElementById('confirm-forward-btn');
+    if (forwardBtn) {
+      forwardBtn.removeEventListener('click', forwardSurat);
+      forwardBtn.addEventListener('click', forwardSurat);
+    }
+  }
+
+  function handleNavigationClick(e) {
+    e.preventDefault();
+    const page = this.getAttribute('data-page');
+    setActiveNav(page);
+    loadPage(page);
+    const offcanvas = bootstrap.Offcanvas.getInstance(safeGetElementById('sidebarOffcanvas'));
+    if (offcanvas) offcanvas.hide();
+  }
+
+  function handleLogoutClick() {
+    console.log("Tombol logout diklik.");
+    const modalTitle = document.querySelector('#deleteConfirmationModal .modal-title');
+    const modalHeader = document.querySelector('#deleteConfirmationModal .modal-header');
+    const modalIcon = document.querySelector('#deleteConfirmationModal .modal-body i');
+    const modalBodyText = document.querySelector('#deleteConfirmationModal .modal-body p');
+    const confirmButton = document.getElementById('confirmDeleteBtn');
+
+    if (modalTitle) modalTitle.innerHTML = '<i class="bi bi-box-arrow-right me-2"></i>Konfirmasi Logout';
+    if (modalHeader) {
+      modalHeader.classList.remove('bg-danger', 'text-white');
+      modalHeader.classList.add('bg-primary', 'text-white');
+    }
+    if (modalIcon) {
+      modalIcon.classList.remove('bi-exclamation-triangle', 'text-danger');
+      modalIcon.classList.add('bi-box-arrow-right', 'text-primary');
+    }
+    if (modalBodyText) modalBodyText.textContent = 'Apakah Anda yakin ingin keluar dari sistem?';
+    if (confirmButton) {
+      confirmButton.textContent = 'Ya, Keluar';
+      confirmButton.classList.remove('btn-danger');
+      confirmButton.classList.add('btn-primary');
+    }
+
+    deleteCallback = function() {
+      showLoading();
+      google.script.run
+        .withSuccessHandler(function(response) {
+          hideLoading();
+          if (response.success) {
+            showAlert('success', 'Anda telah berhasil logout.');
+            setTimeout(() => window.top.location.href = response.url, 1000);
+          } else {
+            showAlert('danger', 'Gagal logout: ' + response.error);
+          }
+        })
+        .withFailureHandler(function(error) {
+          hideLoading();
+          showAlert('danger', 'Terjadi kesalahan koneksi. Silakan coba lagi.');
+        })
+        .doLogout();
+    };
+
+    const modal = new bootstrap.Modal(safeGetElementById('deleteConfirmationModal'));
+    if (modal) modal.show();
+  }
+  
+  let deleteCallback = null;
+  function handleConfirmDeleteClick() {
+    if (deleteCallback) {
+      deleteCallback();
+    }
+    const modal = bootstrap.Modal.getInstance(safeGetElementById('deleteConfirmationModal'));
+    if (modal) modal.hide();
+    deleteCallback = null;
+  }
+  
+  function showDeleteConfirmation(callback) {
+    deleteCallback = callback;
+    const modal = new bootstrap.Modal(safeGetElementById('deleteConfirmationModal'));
+    modal.show();
+  }
+  
+  // --- FUNGSI UNTUK MEMUAT HALAMAN ---
+ function loadPage(page) {
+  showLoading();
+  
+  // Bersihkan cache terkait halaman yang akan dimuat
+  if (page === 'dashboard') {
+    clearCache('dashboard');
+    clearCache('chart');
+  } else if (page === 'surat-masuk') {
+    clearCache('suratMasuk');
+    // Reset halaman ke 1
+    window.currentPage_masuk = 1;
+  } else if (page === 'surat-keluar') {
+    clearCache('suratKeluar');
+    // Reset halaman ke 1
+    window.currentPage_keluar = 1;
+  } else if (page === 'riwayat-pengiriman') {
+    clearCache('riwayat');
+    window.currentPage_riwayat = 1;
+  } else if (page === 'pengguna') {
+    clearCache('pengguna');
+  }
+  
+  const template = safeGetElementById(page + '-template');
+  
+  if (!template) {
+    console.error('Template not found:', page);
+    hideLoading();
+    return;
+  }
+  
+  const pageContent = safeGetElementById('page-content');
+  if (pageContent) {
+    pageContent.innerHTML = ''; 
+    const content = template.content.cloneNode(true);
+    pageContent.appendChild(content);
+    
+    // Panggil fungsi inisialisasi setelah konten dimuat
+    if (page === 'dashboard') {
+      initDashboard();
+    } else if (page === 'surat-masuk') {
+      initSuratMasuk();
+    } else if (page === 'surat-keluar') {
+      initSuratKeluar();
+    } else if (page === 'riwayat-pengiriman') {
+      initRiwayatPengiriman();
+    } else if (page === 'pengguna') { 
+      initPengguna();
+    }
+  } else {
+    console.error("Elemen 'page-content' tidak ditemukan!");
+  }
+  hideLoading();
+}
+
+  // --- INISIALISASI AWAL ---
+  checkAndRedirectIfNotLoggedIn();
+
+  // --- FUNGSI-FUNGSI HALAMAN (init) ---
+  function initDashboard() {
+    console.log("Inisialisasi Dashboard...");
+    const cacheKey = 'dashboard_data';
+    const cachedData = getFromCache(cacheKey);
+    if (cachedData) {
+      updateDashboardUI(cachedData);
+    } else {
+      google.script.run
+        .withSuccessHandler(data => {
+          updateDashboardUI(data);
+          setCache(cacheKey, data);
+        })
+        .getDashboardData();
+    }
+    
+    const yearFilter = safeGetElementById('year-filter');
+    if (yearFilter) {
+      yearFilter.innerHTML = '';
+      const currentYear = new Date().getFullYear();
+      for (let year = currentYear - 5; year <= currentYear + 5; year++) {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        if (year === currentYear) option.selected = true;
+        yearFilter.appendChild(option);
+      }
+    }
+    
+    safeAddEventListener('year-filter', 'change', updateChart);
+    safeAddEventListener('month-filter', 'change', updateChart);
+    
+    updateChart();
+  }
+
+  function updateDashboardUI(data) {
+    const masukCountEl = safeGetElementById('surat-masuk-count');
+    const keluarCountEl = safeGetElementById('surat-keluar-count');
+    const totalCountEl = safeGetElementById('total-count');
+    if(masukCountEl) masukCountEl.textContent = data.suratMasuk;
+    if(keluarCountEl) keluarCountEl.textContent = data.suratKeluar;
+    if(totalCountEl) totalCountEl.textContent = data.total;
+  }
+
+ function initSuratMasuk() {
+  console.log("Inisialisasi Surat Masuk...");
+  window.currentPage_masuk = 1;
+  
+  // Hapus event listener lama jika ada
+  const formMasuk = safeGetElementById('surat-masuk-form');
+  if (formMasuk) {
+    // Clone dan replace untuk menghapus semua event listener
+    const newForm = formMasuk.cloneNode(true);
+    formMasuk.parentNode.replaceChild(newForm, formMasuk);
+    // Tambahkan event listener baru
+    newForm.addEventListener('submit', handleAddMasukSubmit);
+  }
+  
+  loadSuratMasuk();
+  
+  safeAddEventListener('file-upload-masuk', 'change', () => handleFileUpload('masuk'));
+  safeAddEventListener('search-btn-masuk', 'click', () => { window.currentPage_masuk = 1; loadSuratMasuk(); });
+  safeAddEventListener('search-input-masuk', 'keyup', function(e) { if (e.key === 'Enter') { window.currentPage_masuk = 1; loadSuratMasuk(); }});
+  safeAddEventListener('reset-btn-masuk', 'click', () => { window.currentPage_masuk = 1; resetFilters('masuk'); });
+  safeAddEventListener('export-btn', 'click', () => exportToExcel('Pengajuan Surat'));
+  safeAddEventListener('limit-select-masuk', 'change', () => { window.currentPage_masuk = 1; loadSuratMasuk(); });
+  safeAddEventListener('cancel-edit-masuk', 'click', cancelEditMasuk);
+}
+
+function initSuratKeluar() {
+  console.log("Inisialisasi Surat Keluar...");
+  window.currentPage_keluar = 1;
+  loadSuratKeluar();
+  
+  // Ganti cara menambahkan event listener
+  const formKeluar = safeGetElementById('surat-keluar-form');
+  if (formKeluar) {
+    formKeluar.addEventListener('submit', handleAddKeluarSubmit);
+  }
+  
+  safeAddEventListener('file-upload-keluar', 'change', () => handleFileUpload('keluar'));
+  safeAddEventListener('search-btn-keluar', 'click', () => { window.currentPage_keluar = 1; loadSuratKeluar(); });
+  safeAddEventListener('search-input-keluar', 'keyup', function(e) { if (e.key === 'Enter') { window.currentPage_keluar = 1; loadSuratKeluar(); }});
+  safeAddEventListener('reset-btn-keluar', 'click', () => { window.currentPage_keluar = 1; resetFilters('keluar'); });
+  safeAddEventListener('export-btn-keluar', 'click', () => exportToExcel('Surat Keluar'));
+  safeAddEventListener('limit-select-keluar', 'change', () => { window.currentPage_keluar = 1; loadSuratKeluar(); });
+  safeAddEventListener('cancel-edit-keluar', 'click', cancelEditKeluar);
+}
+
+  function initRiwayatPengiriman() {
+    console.log("Inisialisasi Riwayat Pengiriman...");
+    window.currentPage_riwayat = 1; // Reset halaman ke 1
+    loadRiwayatPengiriman();
+    safeAddEventListener('search-btn-riwayat', 'click', () => { window.currentPage_riwayat = 1; loadRiwayatPengiriman(); });
+    safeAddEventListener('search-input-riwayat', 'keyup', function(e) { if (e.key === 'Enter') { window.currentPage_riwayat = 1; loadRiwayatPengiriman(); }});
+    safeAddEventListener('reset-btn-riwayat', 'click', () => { window.currentPage_riwayat = 1; resetFilters('riwayat'); });
+    safeAddEventListener('export-btn-riwayat', 'click', () => exportToExcel('Riwayat Pengiriman'));
+    safeAddEventListener('limit-select-riwayat', 'change', () => { window.currentPage_riwayat = 1; loadRiwayatPengiriman(); });
+  }
+
+  function initPengguna() {
+    console.log("Inisialisasi Pengguna...");
+    loadPengguna();
+    safeAddEventListener('add-user-form', 'submit', handleAddUser);
+  }
+  
+  // --- FUNGSI-FUNGSI CRUD & HELPER ---
+  function setupTujuanOptions() {
+    const cacheKey = 'tujuan_options';
+    const cachedData = getFromCache(cacheKey);
+    if (cachedData) {
+      populateTujuanOptions(cachedData);
+    } else {
+      google.script.run.withSuccessHandler(opts => {
+        populateTujuanOptions(opts);
+        setCache(cacheKey, opts);
+      }).getTujuanOptions();
+    }
+  }
+
+  function populateTujuanOptions(opts) {
+    const tujuanSelect = safeGetElementById('tujuan-masuk');
+    const forwardTujuanSelect = safeGetElementById('forward-tujuan');
+    if(tujuanSelect && forwardTujuanSelect){
+      tujuanSelect.innerHTML = '';
+      forwardTujuanSelect.innerHTML = '';
+      opts.forEach(opt => {
+        tujuanSelect.add(new Option(opt.label, opt.value));
+        const optElement = new Option(opt.label, opt.value);
+        optElement.setAttribute('data-email', opt.email);
+        forwardTujuanSelect.add(optElement);
+      });
+    }
+  }
+
+  function handleFileUpload(type) {
+    const fileInput = safeGetElementById(`file-upload-${type}`);
+    const file = fileInput.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const fileData = event.target.result.split(',')[1];
+      showLoading();
+      google.script.run
+        .withSuccessHandler(fileUrl => {
+          hideLoading();
+          const fileUrlEl = safeGetElementById(`file-url-${type}`);
+          const fileNameEl = safeGetElementById(`file-name-${type}`);
+          if (fileUrlEl && fileNameEl) {
+            fileUrlEl.value = fileUrl;
+            fileNameEl.textContent = `File terupload: ${file.name}`;
+            showAlert('success', 'File berhasil diupload');
+          } else {
+            showAlert('danger', 'Gagal mengupload file.');
+          }
+        })
+        .withFailureHandler(error => {
+          hideLoading();
+          showAlert('danger', 'Error: ' + error.message);
+        })
+        .uploadFileToDrive(`Surat ${type === 'keluar' ? 'Keluar' : 'Masuk'}`, file.name, fileData);
+    };
+    reader.readAsDataURL(file);
+  }
+  
+  // Modifikasi fungsi handleAddMasukSubmit
+function handleAddMasukSubmit(e) {
+  e.preventDefault();
+  
+  if (typeof google === 'undefined' || typeof google.script === 'undefined' || typeof google.script.run === 'undefined') {
+    showAlert('danger', 'Terjadi kesalahan koneksi ke server. Silakan muat ulang halaman.');
+    return;
+  }
+  
+  const isEdit = safeGetElementById('edit-id-masuk').value;
+  const formData = {
+    nomorSurat: safeGetElementById('nomor-surat-masuk').value,
+    perihal: safeGetElementById('perihal-masuk').value,
+    pengirim: safeGetElementById('pengirim-masuk').value,
+    tujuan: safeGetElementById('tujuan-masuk').value,
+    fileUrl: safeGetElementById('file-url-masuk').value
+  };
+  
+  showLoading();
+  
+  if (isEdit) {
+    google.script.run
+      .withSuccessHandler(function(response) {
+        hideLoading();
+        if (response.success) { 
+          showAlert('success', 'Surat berhasil diperbarui!'); 
+          resetFormMasuk(); 
+          // Tambahkan jeda waktu untuk operasi edit
+          setTimeout(() => {
+            setActiveNav('surat-masuk');
+            loadPage('surat-masuk');
+          }, 750); // Jeda 750ms
+        } else { 
+          showAlert('danger', 'Error: ' + response.error); 
+        }
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .updateSuratMasuk(formData, isEdit);
+  } else {
+    google.script.run
+      .withSuccessHandler(function(response) {
+        hideLoading();
+        if (response.success) { 
+          showAlert('success', 'Surat berhasil ditambahkan!'); 
+          resetFormMasuk(); 
+          
+          // Tambahkan jeda waktu untuk operasi tambah
+          setTimeout(() => {
+            setActiveNav('surat-masuk');
+            loadPage('surat-masuk');
+          }, 750); // Jeda 750ms
+          
+        } else { 
+          showAlert('danger', 'Error: ' + response.error); 
+        }
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .addSuratMasuk(formData);
+  }
+}
+
+function handleAddKeluarSubmit(e) {
+  e.preventDefault();
+  
+  if (typeof google === 'undefined' || typeof google.script === 'undefined' || typeof google.script.run === 'undefined') {
+    showAlert('danger', 'Terjadi kesalahan koneksi ke server. Silakan muat ulang halaman.');
+    return;
+  }
+  
+  const isEdit = safeGetElementById('edit-id-keluar').value;
+  const formData = {
+    nomorSurat: safeGetElementById('nomor-surat-keluar').value,
+    perihal: safeGetElementById('perihal-keluar').value,
+    tujuan: safeGetElementById('tujuan-keluar').value,
+    fileUrl: safeGetElementById('file-url-keluar').value
+  };
+  
+  showLoading();
+  
+  if (isEdit) {
+    google.script.run
+      .withSuccessHandler(function(response) {
+        hideLoading();
+        if (response.success) { 
+          showAlert('success', 'Surat berhasil diperbarui!'); 
+          resetFormKeluar();
+          setTimeout(() => {
+            setActiveNav('surat-keluar');
+            loadPage('surat-keluar');
+          }, 750);
+        } else { 
+          showAlert('danger', 'Error: ' + response.error); 
+        }
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .updateSuratKeluar(formData, isEdit);
+  } else {
+    google.script.run
+      .withSuccessHandler(function(response) {
+        hideLoading();
+        if (response.success) { 
+          showAlert('success', 'Surat berhasil ditambahkan!'); 
+          resetFormKeluar();
+          setTimeout(() => {
+            setActiveNav('surat-keluar');
+            loadPage('surat-keluar');
+          }, 750);
+        } else { 
+          showAlert('danger', 'Error: ' + response.error); 
+        }
+      })
+      .withFailureHandler(function(error) {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .addSuratKeluar(formData);
+  }
+}
+
+  function handleAddUser(e) {
+    e.preventDefault();
+    const userData = {
+      username: safeGetElementById('new-user-username').value,
+      password: safeGetElementById('new-user-password').value,
+      email: safeGetElementById('new-user-email').value,
+      nama: safeGetElementById('new-user-nama').value
+    };
+    showLoading();
+    google.script.run
+      .withSuccessHandler(response => {
+        hideLoading();
+        if (response.success) { 
+          showAlert('success', 'Pengguna berhasil ditambahkan!'); 
+          safeGetElementById('add-user-form').reset(); 
+          clearCache('pengguna');
+          loadPengguna(); 
+        } else { showAlert('danger', 'Error: ' + response.error); }
+      })
+      .withFailureHandler(error => { hideLoading(); showAlert('danger', 'Error: ' + error.message); })
+      .addUser(userData);
+  }
+
+  function editMasuk(id) {
+    google.script.run.withSuccessHandler(item => {
+      if (item) {
+        const editIdEl = safeGetElementById('edit-id-masuk');
+        const formTitleEl = safeGetElementById('form-title-masuk');
+        const submitBtnEl = safeGetElementById('submit-btn-masuk');
+        const cancelEditEl = safeGetElementById('cancel-edit-masuk');
+        const collapseEl = safeGetElementById('formCollapseMasuk');
+
+        if(editIdEl) editIdEl.value = item.id;
+        if(safeGetElementById('nomor-surat-masuk')) safeGetElementById('nomor-surat-masuk').value = item.nomorSurat;
+        if(safeGetElementById('perihal-masuk')) safeGetElementById('perihal-masuk').value = item.perihal;
+        if(safeGetElementById('pengirim-masuk')) safeGetElementById('pengirim-masuk').value = item.pengirim;
+        if(safeGetElementById('tujuan-masuk')) safeGetElementById('tujuan-masuk').value = item.tujuan;
+        if(safeGetElementById('file-url-masuk')) safeGetElementById('file-url-masuk').value = item.fileUrl;
+        if(formTitleEl) formTitleEl.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Surat Masuk';
+        if(submitBtnEl) submitBtnEl.innerHTML = '<i class="bi bi-check-circle me-2"></i>Update';
+        if(cancelEditEl) cancelEditEl.classList.remove('d-none');
+        if (collapseEl && !collapseEl.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(collapseEl).show();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }).getSuratMasukById(id);
+  }
+
+  function deleteMasuk(id) {
+  showDeleteConfirmation(() => {
+    showLoading();
+    google.script.run
+      .withSuccessHandler(response => {
+        hideLoading();
+        if (response.success) { 
+          showAlert('success', 'Surat berhasil dihapus!'); 
+          // Tambahkan jeda waktu untuk operasi hapus
+          setTimeout(() => {
+            setActiveNav('surat-masuk');
+            loadPage('surat-masuk');
+          }, 750);
+        } else { showAlert('danger', 'Error: ' + response.error); }
+      })
+      .withFailureHandler(error => { hideLoading(); showAlert('danger', 'Error: ' + error.message); })
+      .deleteSuratMasuk(id);
+  });
+}
+  
+  function editKeluar(id) {
+    google.script.run.withSuccessHandler(item => {
+      if (item) {
+        const editIdEl = safeGetElementById('edit-id-keluar');
+        const formTitleEl = safeGetElementById('form-title-keluar');
+        const submitBtnEl = safeGetElementById('submit-btn-keluar');
+        const cancelEditEl = safeGetElementById('cancel-edit-keluar');
+        const collapseEl = safeGetElementById('formCollapseKeluar');
+
+        if(editIdEl) editIdEl.value = item.id;
+        if(safeGetElementById('nomor-surat-keluar')) safeGetElementById('nomor-surat-keluar').value = item.nomorSurat;
+        if(safeGetElementById('perihal-keluar')) safeGetElementById('perihal-keluar').value = item.perihal;
+        if(safeGetElementById('tujuan-keluar')) safeGetElementById('tujuan-keluar').value = item.tujuan;
+        if(safeGetElementById('file-url-keluar')) safeGetElementById('file-url-keluar').value = item.fileUrl;
+        if(formTitleEl) formTitleEl.innerHTML = '<i class="bi bi-pencil-square me-2"></i>Edit Surat Keluar';
+        if(submitBtnEl) submitBtnEl.innerHTML = '<i class="bi bi-check-circle me-2"></i>Update';
+        if(cancelEditEl) cancelEditEl.classList.remove('d-none');
+        if (collapseEl && !collapseEl.classList.contains('show')) bootstrap.Collapse.getOrCreateInstance(collapseEl).show();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }).getSuratKeluarById(id);
+  }
+
+  function deleteKeluar(id) {
+    showDeleteConfirmation(() => {
+      showLoading();
+      google.script.run
+        .withSuccessHandler(response => {
+          hideLoading();
+          if (response.success) { 
+            showAlert('success', 'Surat berhasil dihapus!'); 
+            clearCache('suratKeluar');
+            clearCache('dashboard');
+            loadSuratKeluar(); 
+          } else { showAlert('danger', 'Error: ' + response.error); }
+        })
+        .withFailureHandler(error => { hideLoading(); showAlert('danger', 'Error: ' + error.message); })
+        .deleteSuratKeluar(id);
+    });
+  }
+
+  function deletePengguna(username) {
+    showDeleteConfirmation(() => {
+      showLoading();
+      google.script.run
+        .withSuccessHandler(response => {
+          hideLoading();
+          if (response.success) { 
+            showAlert('success', 'Pengguna berhasil dihapus!'); 
+            clearCache('pengguna');
+            loadPengguna(); 
+          } else { showAlert('danger', 'Error: ' + response.error); }
+        })
+        .withFailureHandler(error => { hideLoading(); showAlert('danger', 'Error: ' + error.message); })
+        .deleteUser(username);
+    });
+  }
+
+  function viewKeluar(id) {
+    google.script.run.withSuccessHandler(item => {
+      if (item) {
+        const viewTanggalEl = safeGetElementById('view-tanggal-keluar');
+        const viewNomorEl = safeGetElementById('view-nomor-surat-keluar');
+        const viewPerihalEl = safeGetElementById('view-perihal-keluar');
+        const viewTujuanEl = safeGetElementById('view-tujuan-keluar');
+        const viewFileEl = safeGetElementById('view-file-keluar');
+        if(viewTanggalEl) viewTanggalEl.textContent = item.tanggal;
+        if(viewNomorEl) viewNomorEl.textContent = item.nomorSurat;
+        if(viewPerihalEl) viewPerihalEl.textContent = item.perihal;
+        if(viewTujuanEl) viewTujuanEl.textContent = item.tujuan;
+        if(viewFileEl) viewFileEl.innerHTML = item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="btn btn-sm btn-primary">Lihat File</a>` : 'Tidak ada file';
+        const modal = new bootstrap.Modal(safeGetElementById('viewKeluarModal')); 
+        if (modal) modal.show();
+      }
+    }).getSuratKeluarById(id);
+  }
+
+  function cancelEditMasuk() { resetFormMasuk(); }
+  function cancelEditKeluar() { resetFormKeluar(); }
+  
+  function resetFormMasuk() {
+    const form = safeGetElementById('surat-masuk-form');
+    if (form) form.reset();
+    const editIdEl = safeGetElementById('edit-id-masuk');
+    const fileUrlEl = safeGetElementById('file-url-masuk');
+    const fileNameEl = safeGetElementById('file-name-masuk');
+    const formTitleEl = safeGetElementById('form-title-masuk');
+    const submitBtnEl = safeGetElementById('submit-btn-masuk');
+    const cancelEditEl = safeGetElementById('cancel-edit-masuk');
+    
+    if(editIdEl) editIdEl.value = '';
+    if(fileUrlEl) fileUrlEl.value = '';
+    if(fileNameEl) fileNameEl.textContent = '';
+    if(formTitleEl) formTitleEl.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Tambah Surat Masuk';
+    if(submitBtnEl) submitBtnEl.innerHTML = '<i class="bi bi-save me-2"></i>Simpan';
+    if(cancelEditEl) cancelEditEl.classList.add('d-none');
+  }
+  
+  function resetFormKeluar() {
+    const form = safeGetElementById('surat-keluar-form');
+    if (form) form.reset();
+    const editIdEl = safeGetElementById('edit-id-keluar');
+    const fileUrlEl = safeGetElementById('file-url-keluar');
+    const fileNameEl = safeGetElementById('file-name-keluar');
+    const formTitleEl = safeGetElementById('form-title-keluar');
+    const submitBtnEl = safeGetElementById('submit-btn-keluar');
+    const cancelEditEl = safeGetElementById('cancel-edit-keluar');
+    
+    if(editIdEl) editIdEl.value = '';
+    if(fileUrlEl) fileUrlEl.value = '';
+    if(fileNameEl) fileNameEl.textContent = '';
+    if(formTitleEl) formTitleEl.innerHTML = '<i class="bi bi-plus-circle me-2"></i>Tambah Surat Keluar';
+    if(submitBtnEl) submitBtnEl.innerHTML = '<i class="bi bi-save me-2"></i>Simpan';
+    if(cancelEditEl) cancelEditEl.classList.add('d-none');
+  }
+
+  function resetFilters(type) {
+    const searchInputEl = safeGetElementById(`search-input-${type}`);
+    const startDateEl = safeGetElementById(`start-date-${type}`);
+    const endDateEl = safeGetElementById(`end-date-${type}`);
+    if (searchInputEl) searchInputEl.value = '';
+    if (startDateEl) startDateEl.value = '';
+    if (endDateEl) endDateEl.value = '';
+    if (type === 'keluar') loadSuratKeluar(); else if (type === 'masuk') loadSuratMasuk(); else if (type === 'riwayat') loadRiwayatPengiriman();
+  }
+  
+  function exportToExcel(sheetName) {
+    showLoading();
+    google.script.run.withSuccessHandler(response => {
+      hideLoading(); if (response.success) { window.open(response.url, '_blank'); } else { showAlert('danger', 'Gagal export data: ' + response.error); }
+    }).exportToExcel(sheetName);
+  }
+
+  function showForwardModal(id) {
+    showLoading();
+    google.script.run
+      .withSuccessHandler(item => {
+        hideLoading();
+        if (item) {
+          const forwardIdEl = safeGetElementById('forward-id');
+          const forwardPerihalEl = safeGetElementById('forward-perihal');
+          const forwardFromTujuanEl = safeGetElementById('forward-from-tujuan');
+          const fileInfoEl = safeGetElementById('forward-file-info');
+          
+          if (forwardIdEl) forwardIdEl.value = id;
+          if(forwardPerihalEl) forwardPerihalEl.textContent = item.perihal;
+          if(forwardFromTujuanEl) forwardFromTujuanEl.textContent = item.tujuan;
+          
+          if (fileInfoEl) {
+            fileInfoEl.innerHTML = `<a href="${item.fileUrl}" target="_blank">${item.fileName || 'Lihat File'}</a>`;
+            fileInfoEl.dataset.fileUrl = item.fileUrl;
+          } else {
+            fileInfoEl.textContent = 'Tidak ada file lampiran.';
+            delete fileInfoEl.dataset.fileUrl;
+          }
+          
+          const modal = new bootstrap.Modal(safeGetElementById('forwardModal'));
+          if (modal) modal.show();
+        }
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .getSuratMasukById(id);
+  }
+
+  function approveSurat(id) {
+  if (!confirm('Setujui pengajuan ini?')) return;
+
+  google.script.run
+    .withSuccessHandler(res => {
+      if (res.success) {
+        alert('Pengajuan disetujui');
+        loadSuratMasuk(); // reload tabel
+      } else {
+        alert(res.message);
+      }
+    })
+    .approveSurat(id);
+}
+
+
+  function forwardSurat() {
+    const forwardIdEl = safeGetElementById('forward-id');
+    const forwardTujuanSelect = safeGetElementById('forward-tujuan');
+    const selectedOption = forwardTujuanSelect ? forwardTujuanSelect.options[forwardTujuanSelect.selectedIndex] : null;
+    const tujuanEmail = selectedOption ? selectedOption.getAttribute('data-email') : '';
+    const forwardPesanEl = safeGetElementById('forward-pesan');
+    const fileInfoEl = safeGetElementById('forward-file-info');
+    
+    const id = forwardIdEl ? forwardIdEl.value : '';
+    const pesan = forwardPesanEl ? forwardPesanEl.value : '';
+    const fileUrl = fileInfoEl ? fileInfoEl.dataset.fileUrl || '' : '';
+    
+    if (!tujuanEmail) {
+      showAlert('danger', 'Email untuk tujuan ini tidak ditemukan.');
+      return;
+    }
+    
+    showLoading();
+    google.script.run
+      .withSuccessHandler(response => {
+        hideLoading();
+        const modal = bootstrap.Modal.getInstance(safeGetElementById('forwardModal'));
+        if (modal) modal.hide();
+        if (response.success) {
+          showAlert('success', 'Surat berhasil diteruskan!');
+          clearCache('riwayat');
+        } else {
+          showAlert('danger', 'Error: ' + response.error);
+        }
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .forwardSurat(id, tujuanEmail, pesan, fileUrl);
+  }
+
+  // --- FUNGSI PEMUATAN DATA DENGAN CACHE ---
+  function loadSuratMasuk() {
+  const searchTerm = safeGetElementById('search-input-masuk').value;
+  const startDate = safeGetElementById('start-date-masuk').value;
+  const endDate = safeGetElementById('end-date-masuk').value;
+  const limit = parseInt(safeGetElementById('limit-select-masuk').value);
+  const page = window.currentPage_masuk || 1;
+
+  // Tambahkan parameter timestamp untuk memastikan cache tidak digunakan saat refresh
+  const cacheKey = `suratMasuk_${searchTerm}_${startDate}_${endDate}_${page}_${limit}`;
+  const cachedData = getFromCache(cacheKey);
+  
+  // Lewati cache jika ini adalah refresh setelah penambahan data
+  if (cachedData && !window.forceRefresh) {
+    renderSuratMasukTable(cachedData, page, limit);
+    return;
+  }
+
+  showLoading();
+  google.script.run
+    .withSuccessHandler(response => {
+      hideLoading();
+      // Reset flag force refresh
+      window.forceRefresh = false;
+      setCache(cacheKey, response);
+      renderSuratMasukTable(response, page, limit);
+    })
+    .withFailureHandler(error => {
+      hideLoading();
+      showAlert('danger', 'Error: ' + error.message);
+    })
+    .getSuratMasuk(searchTerm, startDate, endDate, page, limit);
+}
+
+  function renderSuratMasukTable(response, page, limit) {
+    const tableBody = safeGetElementById('surat-masuk-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = '';
+      if (response.data.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" class="text-center">Tidak ada data</td></tr>';
+        renderPagination('masuk', 1, 1, 0);
+        return;
+      }
+      
+      response.data.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.username}</td>
+          <td>${item.tglMulai}</td>
+          <td>${item.tglSelesai}</td>
+          <td>${item.alasan}</td>
+          <td>${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="btn btn-sm btn-primary">Lihat</a>` : '<span class="text-muted">Tidak ada file</span>'}</td>
+          <td>
+            <button class="btn btn-sm btn-warning btn-edit-masuk" data-id="${item.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-danger ms-1 btn-delete-masuk" data-id="${item.id}" title="Hapus"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-sm btn-info ms-1 btn-forward-masuk" data-id="${item.id}" title="approve">Approve</i></button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      document.querySelectorAll('.btn-edit-masuk').forEach(button => {
+        button.addEventListener('click', function() { editMasuk(this.getAttribute('data-id')); });
+      });
+      document.querySelectorAll('.btn-delete-masuk').forEach(button => {
+        button.addEventListener('click', function() { deleteMasuk(this.getAttribute('data-id')); });
+      });
+      document.querySelectorAll('.btn-forward-masuk').forEach(button => {
+        button.addEventListener('click', function() { approveSurat(this.getAttribute('data-id')); });
+      });
+
+      const totalPages = Math.ceil(response.totalCount / limit);
+      renderPagination('masuk', page, totalPages, response.totalCount);
+    }
+  }
+
+  function loadSuratKeluar() {
+    const searchTerm = safeGetElementById('search-input-keluar').value;
+    const startDate = safeGetElementById('start-date-keluar').value;
+    const endDate = safeGetElementById('end-date-keluar').value;
+    const limit = parseInt(safeGetElementById('limit-select-keluar').value);
+    const page = window.currentPage_keluar || 1;
+
+    const cacheKey = `suratKeluar_${searchTerm}_${startDate}_${endDate}_${page}_${limit}`;
+    const cachedData = getFromCache(cacheKey);
+    if (cachedData) {
+      renderSuratKeluarTable(cachedData, page, limit);
+      return;
+    }
+
+    showLoading();
+    google.script.run
+      .withSuccessHandler(response => {
+        hideLoading();
+        setCache(cacheKey, response);
+        renderSuratKeluarTable(response, page, limit);
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .getSuratKeluar(searchTerm, startDate, endDate, page, limit);
+  }
+
+  function renderSuratKeluarTable(response, page, limit) {
+    const tableBody = safeGetElementById('surat-keluar-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = '';
+      if (response.data.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada data</td></tr>';
+        renderPagination('keluar', 1, 1, 0);
+        return;
+      }
+      response.data.forEach(item => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.tglMulai}</td>
+          <td>${item.tglSelesai}</td>
+          <td>${item.alasan}</td>
+          <td>${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="btn btn-sm btn-primary">Lihat</a>` : '<span class="text-muted">Tidak ada file</span>'}</td>
+          <td>
+            <button class="btn btn-sm btn-warning btn-edit-masuk" data-id="${item.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-danger ms-1 btn-delete-masuk" data-id="${item.id}" title="Hapus"><i class="bi bi-trash"></i></button>
+            <button class="btn btn-sm btn-info ms-1 btn-forward-masuk" data-id="${item.id}" title="Teruskan">Approve</i></button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      document.querySelectorAll('.btn-edit-keluar').forEach(button => {
+        button.addEventListener('click', function() { editKeluar(this.getAttribute('data-id')); });
+      });
+      document.querySelectorAll('.btn-delete-keluar').forEach(button => {
+        button.addEventListener('click', function() { deleteKeluar(this.getAttribute('data-id')); });
+      });
+
+      const totalPages = Math.ceil(response.totalCount / limit);
+      renderPagination('keluar', page, totalPages, response.totalCount);
+    }
+  }
+
+  function loadRiwayatPengiriman() {
+    const searchTerm = safeGetElementById('search-input-riwayat').value;
+    const startDate = safeGetElementById('start-date-riwayat').value;
+    const endDate = safeGetElementById('end-date-riwayat').value;
+    const limit = parseInt(safeGetElementById('limit-select-riwayat').value);
+    const page = window.currentPage_riwayat || 1;
+
+    const cacheKey = `riwayat_${searchTerm}_${startDate}_${endDate}_${page}_${limit}`;
+    const cachedData = getFromCache(cacheKey);
+    if (cachedData) {
+      renderRiwayatTable(cachedData, page, limit);
+      return;
+    }
+
+    showLoading();
+    google.script.run
+      .withSuccessHandler(response => {
+        hideLoading();
+        setCache(cacheKey, response);
+        renderRiwayatTable(response, page, limit);
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .getRiwayatPengiriman(searchTerm, startDate, endDate, page, limit);
+  }
+
+  function renderRiwayatTable(response, page, limit) {
+    const tableBody = safeGetElementById('riwayat-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = '';
+      if (response.data.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="6" class="text-center">Tidak ada data</td></tr>';
+        renderPagination('riwayat', 1, 1, 0);
+        return;
+      }
+      
+      response.data.forEach(item => {
+        const row = document.createElement('tr');
+        const statusClass = item.status === 'Terkirim' ? 'success' : 'danger';
+        row.innerHTML = `
+          <td>${item.tanggalPengiriman}</td>
+          <td>${item.pengirim}</td>
+          <td>${item.penerima}</td>
+          <td>${item.perihal}</td>
+          <td><span class="badge bg-${statusClass}">${item.status}</span></td>
+          <td>
+            <button class="btn btn-sm btn-info btn-view-riwayat" data-id="${item.id}" title="Lihat Detail"><i class="bi bi-card-text"></i></button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      document.querySelectorAll('.btn-view-riwayat').forEach(button => {
+        button.addEventListener('click', function() { viewRiwayat(this.getAttribute('data-id')); });
+      });
+
+      const totalPages = Math.ceil(response.totalCount / limit);
+      renderPagination('riwayat', page, totalPages, response.totalCount);
+    }
+  }
+
+  function loadPengguna() {
+    const cacheKey = 'pengguna_list';
+    const cachedData = getFromCache(cacheKey);
+    if (cachedData) {
+      renderPenggunaTable(cachedData);
+      return;
+    }
+
+    showLoading();
+    google.script.run
+      .withSuccessHandler(data => {
+        hideLoading();
+        setCache(cacheKey, data);
+        renderPenggunaTable(data);
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .getUsers();
+  }
+
+  function renderPenggunaTable(data) {
+    const tableBody = safeGetElementById('pengguna-table-body');
+    if (tableBody) {
+      tableBody.innerHTML = '';
+      if (data.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="4" class="text-center">Tidak ada pengguna</td></tr>';
+        return;
+      }
+      data.forEach(user => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${user.username}</td>
+          <td>${user.email || '-'}</td>
+          <td>${user.nama || '-'}</td>
+          <td>
+            <button class="btn btn-sm btn-danger btn-delete-pengguna" data-username="${user.username}" title="Hapus Pengguna"><i class="bi bi-trash"></i></button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+
+      document.querySelectorAll('.btn-delete-pengguna').forEach(button => {
+        button.addEventListener('click', function() { deletePengguna(this.getAttribute('data-username')); });
+      });
+    }
+  }
+
+  function viewRiwayat(id) {
+    showLoading();
+    google.script.run
+      .withSuccessHandler(item => {
+        hideLoading();
+        if (item) {
+          const modalHtml = `
+            <div class="modal fade" id="viewRiwayatModal" tabindex="-1">
+              <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header"><h5 class="modal-title">Detail Riwayat Pengiriman</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                  <div class="modal-body">
+                    <div class="mb-3"><label class="form-label">ID Surat Asli</label><p class="form-control-plaintext">${item.idSuratAsli}</p></div>
+                    <div class="mb-3"><label class="form-label">Tanggal Pengiriman</label><p class="form-control-plaintext">${item.tanggalPengiriman}</p></div>
+                    <div class="mb-3"><label class="form-label">Pengirim</label><p class="form-control-plaintext">${item.pengirim}</p></div>
+                    <div class="mb-3"><label class="form-label">Penerima</label><p class="form-control-plaintext">${item.penerima}</p></div>
+                    <div class="mb-3"><label class="form-label">Perihal</label><p class="form-control-plaintext">${item.perihal}</p></div>
+                    <div class="mb-3"><label class="form-label">Pesan Tambahan</label><p class="form-control-plaintext">${item.pesanTambahan}</p></div>
+                    <div class="mb-3"><label class="form-label">Status</label><p class="form-control-plaintext"><span class="badge bg-${item.status === 'Terkirim' ? 'success' : 'danger'}">${item.status}</span></p></div>
+                  </div>
+                  <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button></div>
+                </div>
+              </div>
+            </div>
+          `;
+          const existingModal = document.getElementById('viewRiwayatModal');
+          if (existingModal) existingModal.remove();
+          document.body.insertAdjacentHTML('beforeend', modalHtml);
+          const modal = new bootstrap.Modal(document.getElementById('viewRiwayatModal'));
+          modal.show();
+        }
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Error: ' + error.message);
+      })
+      .getRiwayatById(id);
+  }
+
+  function renderPagination(type, currentPage, totalPages, totalCount) {
+    const paginationId = `pagination-${type}`;
+    const showingStartId = `showing-start-${type}`;
+    const showingEndId = `showing-end-${type}`;
+    const totalCountId = `total-count-${type}`;
+    const limitSelectId = `limit-select-${type}`;
+
+    const pagination = safeGetElementById(paginationId);
+    const limit = parseInt(safeGetElementById(limitSelectId).value);
+    const start = (currentPage - 1) * limit + 1;
+    const end = Math.min(currentPage * limit, totalCount);
+    
+    const showingStartEl = safeGetElementById(showingStartId);
+    const showingEndEl = safeGetElementById(showingEndId);
+    const totalCountEl = safeGetElementById(totalCountId);
+    if(showingStartEl) showingStartEl.textContent = totalCount > 0 ? start : 0;
+    if (showingEndEl) showingEndEl.textContent = end;
+    if (totalCountEl) totalCountEl.textContent = totalCount;
+
+    let paginationHTML = '';
+    paginationHTML += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="changePage('${type}', ${currentPage - 1})" tabindex="-1">Previous</a></li>`;
+    for (let i = 1; i <= totalPages; i++) {
+      paginationHTML += `<li class="page-item ${currentPage === i ? 'active' : ''}"><a class="page-link" href="#" onclick="changePage('${type}', ${i})">${i}</a></li>`;
+    }
+    paginationHTML += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="changePage('${type}', ${currentPage + 1})">Next</a></li>`;
+
+    if (pagination) {
+      pagination.innerHTML = paginationHTML;
+    }
+  }
+
+  // --- PAGINATION LOGIC ---
+  // Fungsi untuk mengubah halaman. Didefinisikan di dalam scope.
+  function changePage(type, page) {
+    window[`currentPage_${type}`] = page;
+    if (type === 'masuk') loadSuratMasuk();
+    else if (type === 'keluar') loadSuratKeluar();
+    else if (type === 'riwayat') loadRiwayatPengiriman();
+  }
+
+  function updateChart() {
+    const year = parseInt(safeGetElementById('year-filter').value);
+    const monthFilter = safeGetElementById('month-filter');
+    const monthValue = monthFilter && monthFilter.value !== '' ? parseInt(monthFilter.value) : null;
+    
+    const cacheKey = `chart_data_${year}_${monthValue}`;
+    const cachedData = getFromCache(cacheKey);
+    if (cachedData) {
+      renderChart(cachedData);
+    } else {
+      loadChartData(year, monthValue);
+    }
+  }
+
+  function loadChartData(year, month) {
+    showLoading();
+    google.script.run
+      .withSuccessHandler(data => {
+        hideLoading();
+        renderChart(data);
+        setCache(`chart_data_${year}_${month}`, data);
+      })
+      .withFailureHandler(error => {
+        hideLoading();
+        showAlert('danger', 'Gagal memuat grafik: ' + error.message);
+      })
+      .getChartData(year, month);
+  }
+
+  function renderChart(data) {
+    const ctx = safeGetElementById('surat-chart');
+    if (ctx) {
+      if (window.suratChartInstance) {
+        window.suratChartInstance.destroy();
+      }
+      window.suratChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.months,
+          datasets: [
+            { label: 'Surat Masuk', data: data.suratMasuk, backgroundColor: 'rgba(253, 126, 20, 0.6)', borderColor: 'rgba(253, 126, 20, 1)', borderWidth: 1 },
+            { label: 'Surat Keluar', data: data.suratKeluar, backgroundColor: 'rgba(25, 135, 84, 0.6)', borderColor: 'rgba(25, 135, 84, 1)', borderWidth: 1 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }, plugins: { tooltip: { mode: 'Index', intersect: false } } }
+      });
+    }
+  }
+
+  function addSuratMasukToTable(item) {
+  const tableBody = document.getElementById('surat-masuk-table-body');
+  if (!tableBody) return;
+
+  // Jika tabel kosong, hapus pesan "Tidak ada data"
+  if (tableBody.querySelector('td[colspan="7"]')) {
+    tableBody.innerHTML = '';
+  }
+
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td>${item.tanggal}</td>
+    <td>${item.nomorSurat}</td>
+    <td>${item.perihal}</td>
+    <td>${item.pengirim}</td>
+    <td>${item.tujuan}</td>
+    <td>${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="btn btn-sm btn-primary">Lihat</a>` : '<span class="text-muted">Tidak ada file</span>'}</td>
+    <td>
+      <button class="btn btn-sm btn-warning btn-edit-masuk" data-id="${item.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-sm btn-danger ms-1 btn-delete-masuk" data-id="${item.id}" title="Hapus"><i class="bi bi-trash"></i></button>
+      <button class="btn btn-success btn-sm"
+  onclick="approve('${item.id}')">
+  Approve
+</button>
+
+    </td>
+  `;
+  
+  // Tambahkan baris baru ke bagian paling atas tabel
+  tableBody.insertBefore(row, tableBody.firstChild);
+
+  // Pasang kembali event listener ke tombol-tombol baru
+  row.querySelector('.btn-edit-masuk').addEventListener('click', function() { editMasuk(this.getAttribute('data-id')); });
+  row.querySelector('.btn-delete-masuk').addEventListener('click', function() { deleteMasuk(this.getAttribute('data-id')); });
+  row.querySelector('.btn-forward-masuk').addEventListener('click', function() { showForwardModal(this.getAttribute('data-id')); });
+}
+
+function addSuratKeluarToTable(item) {
+  const tableBody = document.getElementById('surat-keluar-table-body');
+  if (!tableBody) return;
+
+  if (tableBody.querySelector('td[colspan="6"]')) {
+    tableBody.innerHTML = '';
+  }
+
+  const row = document.createElement('tr');
+  row.innerHTML = `
+    <td>${item.tanggal}</td>
+    <td>${item.nomorSurat}</td>
+    <td>${item.perihal}</td>
+    <td>${item.tujuan}</td>
+    <td>${item.fileUrl ? `<a href="${item.fileUrl}" target="_blank" class="btn btn-sm btn-primary">Lihat</a>` : '<span class="text-muted">Tidak ada file</span>'}</td>
+    <td>
+      <button class="btn btn-sm btn-warning btn-edit-keluar" data-id="${item.id}" title="Edit"><i class="bi bi-pencil"></i></button>
+      <button class="btn btn-sm btn-danger ms-1 btn-delete-keluar" data-id="${item.id}" title="Hapus"><i class="bi bi-trash"></i></button>
+    </td>
+  `;
+  
+  tableBody.insertBefore(row, tableBody.firstChild);
+
+  row.querySelector('.btn-edit-keluar').addEventListener('click', function() { editKeluar(this.getAttribute('data-id')); });
+  row.querySelector('.btn-delete-keluar').addEventListener('click', function() { deleteKeluar(this.getAttribute('data-id')); });
+}
+
+function updateDashboardCounts() {
+  // Tambahkan 1 ke hitungan Surat Masuk/Keluar dan Total
+  const masukCountEl = document.getElementById('surat-masuk-count');
+  const keluarCountEl = document.getElementById('surat-keluar-count');
+  const totalCountEl = document.getElementById('total-count');
+
+  if (masukCountEl) masukCountEl.textContent = parseInt(masukCountEl.textContent) + 1;
+  if (keluarCountEl) keluarCountEl.textContent = parseInt(keluarCountEl.textContent) + 1;
+  if (totalCountEl) totalCountEl.textContent = parseInt(totalCountEl.textContent) + 1;
+}
+
+  // --- EXPOSE PAGINATION FUNCTION TO GLOBAL SCOPE ---
+  // Ini adalah kunci perbaikan. Fungsi `changePage` yang ada di dalam scope
+  // ini "ditempelkan" ke objek window, sehingga bisa dipanggil dari HTML
+  // melalui atribut onclick.
+  window.changePage = changePage;
+
+});
+</script>
+  </body>
+</html>
